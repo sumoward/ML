@@ -1,0 +1,48 @@
+"""Integration tests for src.main CLI and MLPipeline."""
+
+from __future__ import annotations
+
+import io
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from src.main import DEFAULT_INPUT, MLPipeline, main
+
+
+class TestMainCLI(unittest.TestCase):
+    """Test end-to-end pipeline execution and CLI flags."""
+
+    def test_pipeline_runs_end_to_end(self) -> None:
+        pipeline = MLPipeline(random_state=42)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_json = Path(tmpdir) / "scores.json"
+            out_model = Path(tmpdir) / "model.json"
+            results = pipeline.run(
+                input_csv=DEFAULT_INPUT,
+                output_json=out_json,
+                model_output=out_model,
+                run_benchmarks=True,
+            )
+            self.assertTrue(out_json.is_file())
+            self.assertTrue(out_model.is_file())
+
+        self.assertEqual(len(results["students"]), 3)
+        self.assertEqual(len(results["benchmarks"]), 4)
+        self.assertTrue(results["persistence_ok"])
+
+    def test_cli_main_skip_benchmarks(self) -> None:
+        stdout = io.StringIO()
+        with patch("sys.stdout", stdout):
+            exit_code = main(["--input", str(DEFAULT_INPUT), "--skip-benchmarks"])
+
+        self.assertEqual(exit_code, 0)
+        output = stdout.getvalue()
+        self.assertIn("Student Score Summary:", output)
+        self.assertIn("id_1:", output)
+        self.assertNotIn("Scikit-learn Benchmark Results:", output)
+
+
+if __name__ == "__main__":
+    unittest.main()
