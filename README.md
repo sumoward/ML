@@ -27,7 +27,6 @@ Python machine learning pipeline for ingesting grouped student score CSV data, i
 │   ├── test_dataimport.py
 │   ├── test_bayes.py
 │   └── test_main.py
-├── .github/workflows/ci.yml    # GitHub Actions CI (flake8 + unittest)
 ├── pyproject.toml
 └── requirements.txt
 ```
