@@ -66,6 +66,31 @@ class TestMainCLI(unittest.TestCase):
             self.assertEqual(ctx.exception.code, 2)
             self.assertFalse(model_path.exists())
 
+    def test_overlapping_paths_raise_without_overwriting(self) -> None:
+        pipeline = MLPipeline(random_state=42)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            csv_path = Path(tmpdir) / "scores.csv"
+            original_csv = "id_1,1,2,3\nid_2,4,5,6\n"
+            csv_path.write_text(original_csv, encoding="utf-8")
+            shared_out = Path(tmpdir) / "shared.json"
+
+            with self.assertRaises(ValueError):
+                pipeline.run(input_csv=csv_path, output_json=csv_path, run_benchmarks=False)
+            self.assertEqual(csv_path.read_text(encoding="utf-8"), original_csv)
+
+            with self.assertRaises(ValueError):
+                pipeline.run(input_csv=csv_path, model_output=csv_path, run_benchmarks=True)
+            self.assertEqual(csv_path.read_text(encoding="utf-8"), original_csv)
+
+            with self.assertRaises(ValueError):
+                pipeline.run(
+                    input_csv=csv_path,
+                    output_json=shared_out,
+                    model_output=shared_out,
+                    run_benchmarks=True,
+                )
+            self.assertFalse(shared_out.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

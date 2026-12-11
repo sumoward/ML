@@ -31,6 +31,21 @@ class MLPipeline:
         if model_output is not None and not run_benchmarks:
             raise ValueError("model_output cannot be set when run_benchmarks is False")
 
+        resolved_input = Path(input_csv).resolve()
+        resolved_output = Path(output_json).resolve() if output_json is not None else None
+        resolved_model = Path(model_output).resolve() if model_output is not None else None
+
+        if resolved_output is not None and resolved_output == resolved_input:
+            raise ValueError("output_json cannot be the same path as input_csv")
+        if resolved_model is not None and resolved_model == resolved_input:
+            raise ValueError("model_output cannot be the same path as input_csv")
+        if (
+            resolved_output is not None
+            and resolved_model is not None
+            and resolved_output == resolved_model
+        ):
+            raise ValueError("output_json and model_output must be different paths")
+
         student_scores = self.importer.load_csv(input_csv)
         if output_json is not None:
             self.importer.save_json(student_scores, output_json)
