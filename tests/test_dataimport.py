@@ -12,7 +12,7 @@ import numpy as np
 from src.dataimport import DataImporter
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SAMPLE_CSV = REPO_ROOT / "data" / "jamestestcase1.csv"
+SAMPLE_CSV = REPO_ROOT / "src" / "data" / "jamestestcase1.csv"
 
 
 class TestDataImporter(unittest.TestCase):

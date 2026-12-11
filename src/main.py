@@ -10,7 +10,7 @@ from typing import Sequence
 from src.bayes import BayesianAnalyzer, EvaluationResult
 from src.dataimport import DataImporter
 
-DEFAULT_INPUT = Path(__file__).resolve().parent.parent / "data" / "jamestestcase1.csv"
+DEFAULT_INPUT = Path(__file__).resolve().parent / "data" / "jamestestcase1.csv"
 
 
 class MLPipeline:

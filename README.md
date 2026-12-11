@@ -16,10 +16,10 @@ Python machine learning pipeline for ingesting grouped student score CSV data, i
 
 ```text
 .
-├── data/
-│   └── jamestestcase1.csv      # Sample grouped student scores
 ├── src/
 │   ├── __init__.py
+│   ├── data/
+│   │   └── jamestestcase1.csv  # Sample grouped student scores
 │   ├── dataimport.py           # DataImporter (CSV/JSON/NumPy)
 │   ├── bayes.py                # BayesianAnalyzer & safe JSON persistence
 │   └── main.py                 # MLPipeline & argparse CLI
@@ -53,7 +53,7 @@ Export grouped scores and the verified Iris `GaussianNB` model to JSON:
 
 ```bash
 python -m src.main \
-  --input data/jamestestcase1.csv \
+  --input src/data/jamestestcase1.csv \
   --output /tmp/student_scores.json \
   --model-output /tmp/iris_gnb.json \
   --verbose
@@ -62,7 +62,7 @@ python -m src.main \
 Skip the Iris/Digits benchmarks and only analyze the input CSV:
 
 ```bash
-python -m src.main --input data/jamestestcase1.csv --skip-benchmarks
+python -m src.main --input src/data/jamestestcase1.csv --skip-benchmarks
 ```
 
 ### Python API
@@ -72,7 +72,7 @@ from src.bayes import BayesianAnalyzer
 from src.dataimport import DataImporter
 
 importer = DataImporter()
-scores = importer.load_csv("data/jamestestcase1.csv")
+scores = importer.load_csv("src/data/jamestestcase1.csv")
 arrays = importer.to_numpy(scores)
 
 analyzer = BayesianAnalyzer(random_state=42)
