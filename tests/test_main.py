@@ -43,6 +43,29 @@ class TestMainCLI(unittest.TestCase):
         self.assertIn("id_1:", output)
         self.assertNotIn("Scikit-learn Benchmark Results:", output)
 
+    def test_skip_benchmarks_with_model_output_fails(self) -> None:
+        pipeline = MLPipeline(random_state=42)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            model_path = Path(tmpdir) / "model.json"
+            with self.assertRaises(ValueError):
+                pipeline.run(
+                    input_csv=DEFAULT_INPUT,
+                    model_output=model_path,
+                    run_benchmarks=False,
+                )
+            with self.assertRaises(SystemExit) as ctx:
+                main(
+                    [
+                        "--input",
+                        str(DEFAULT_INPUT),
+                        "--skip-benchmarks",
+                        "--model-output",
+                        str(model_path),
+                    ]
+                )
+            self.assertEqual(ctx.exception.code, 2)
+            self.assertFalse(model_path.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

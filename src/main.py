@@ -28,6 +28,9 @@ class MLPipeline:
         run_benchmarks: bool = True,
     ) -> dict[str, object]:
         """Execute the data import, NumPy inspection, student classifier, and benchmarks."""
+        if model_output is not None and not run_benchmarks:
+            raise ValueError("model_output cannot be set when run_benchmarks is False")
+
         student_scores = self.importer.load_csv(input_csv)
         if output_json is not None:
             self.importer.save_json(student_scores, output_json)
@@ -145,6 +148,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point."""
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.skip_benchmarks and args.model_output is not None:
+        parser.error("--model-output cannot be used with --skip-benchmarks")
 
     logging.basicConfig(
         level=logging.INFO if args.verbose else logging.WARNING,
