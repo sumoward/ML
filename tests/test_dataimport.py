@@ -51,6 +51,15 @@ class TestDataImporter(unittest.TestCase):
 
         self.assertEqual(data, {"id_1": [[1, 2, 3]], "id_2": [[7, 8, 9]]})
 
+    def test_load_csv_strips_utf8_bom(self) -> None:
+        csv_content = "id_1,1,2,3\nid_1,4,5,6\n"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            csv_path = Path(tmpdir) / "bom.csv"
+            csv_path.write_text(csv_content, encoding="utf-8-sig")
+            data = self.importer.load_csv(csv_path)
+
+        self.assertEqual(data, {"id_1": [[1, 2, 3], [4, 5, 6]]})
+
     def test_load_csv_missing_file_raises(self) -> None:
         with self.assertRaises(FileNotFoundError):
             self.importer.load_csv("/nonexistent/path/missing.csv")

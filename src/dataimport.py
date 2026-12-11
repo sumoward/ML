@@ -42,7 +42,7 @@ class DataImporter:
 
         grouped: defaultdict[str, list[list[int]]] = defaultdict(list)
 
-        with path.open("r", encoding="utf-8", newline="") as handle:
+        with path.open("r", encoding="utf-8-sig", newline="") as handle:
             reader = csv.reader(handle)
             for line_num, raw_row in enumerate(reader, start=1):
                 if not raw_row or all(not cell.strip() for cell in raw_row):
