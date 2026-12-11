@@ -91,6 +91,22 @@ class TestMainCLI(unittest.TestCase):
                 )
             self.assertFalse(shared_out.exists())
 
+    def test_invalid_ragged_scores_do_not_overwrite_prior_export(self) -> None:
+        pipeline = MLPipeline(random_state=42)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ragged_csv = Path(tmpdir) / "ragged.csv"
+            ragged_csv.write_text("id_1,1,2\nid_1,3,4,5\n", encoding="utf-8")
+            existing_out = Path(tmpdir) / "export.json"
+            existing_out.write_text('{"previous": [[9, 9]]}', encoding="utf-8")
+
+            with self.assertRaises(ValueError):
+                pipeline.run(
+                    input_csv=ragged_csv,
+                    output_json=existing_out,
+                    run_benchmarks=False,
+                )
+            self.assertEqual(existing_out.read_text(encoding="utf-8"), '{"previous": [[9, 9]]}')
+
 
 if __name__ == "__main__":
     unittest.main()

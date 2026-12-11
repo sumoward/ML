@@ -47,9 +47,6 @@ class MLPipeline:
             raise ValueError("output_json and model_output must be different paths")
 
         student_scores = self.importer.load_csv(input_csv)
-        if output_json is not None:
-            self.importer.save_json(student_scores, output_json)
-
         arrays = self.analyzer.convert_to_numpy(student_scores)
         array_summaries = self.analyzer.inspect_arrays(arrays)
         student_stats = self.analyzer.summarize_students(arrays)
@@ -57,6 +54,9 @@ class MLPipeline:
         student_clf = None
         if len(arrays) >= 2:
             student_clf = self.analyzer.train_student_classifier(arrays)
+
+        if output_json is not None:
+            self.importer.save_json(student_scores, output_json)
 
         benchmark_results: list[EvaluationResult] = []
         persistence_ok: bool | None = None
