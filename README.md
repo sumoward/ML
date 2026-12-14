@@ -94,3 +94,14 @@ Run the test suite and linter:
 python -m unittest discover -s tests -v
 flake8 src tests --max-line-length=100
 ```
+
+## Documentation
+
+- [Wiki seed pages](wiki/Home.md), including [AI Lessons Learned](wiki/AI-Lessons-Learned.md) — to be published to the GitHub wiki
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
